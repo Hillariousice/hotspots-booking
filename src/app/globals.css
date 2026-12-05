@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
- --hsb-burgundy: #6a042d;
+  --hsb-burgundy: #6a042d;
   --hsb-burgundy-hover: #520322;
   --hsb-espresso: #3b180b;
   --hsb-caramel: #b97d5c;
