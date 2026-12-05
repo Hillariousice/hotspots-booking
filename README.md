@@ -4,7 +4,7 @@ A responsive, accessible frontend web application built with **Next.js (App Rout
 
 ## Live Demo & Repository
 
-- **Deployed URL:** `<your-vercel-or-deployed-url>`
+- **Deployed URL:** `https://hotspots-booking-chi.vercel.app/#services`
 - **API Reference:** `https://staging-api.hotspotsbeauty.com/api/hiring/docs`
 
 ---
