@@ -62,8 +62,10 @@ function clearIdempotencyKey(attemptKey: string) {
 }
 
 export function BookingFlow({ serviceId }: { serviceId: string }) {
-  const userTimeZone = useMemo(() => getUserTimeZone(), []);
-
+  const [userTimeZone, setUserTimeZone] = useState<{
+    id: string;
+    shortLabel: string;
+  }>({ id: "UTC", shortLabel: "UTC" });
   // Service & Provider state
   const [service, setService] = useState<ServiceDetail | null>(null);
   const [provider, setProvider] = useState<ProviderDetail | null>(null);
@@ -75,6 +77,8 @@ export function BookingFlow({ serviceId }: { serviceId: string }) {
   const initialYear = Math.max(2026, now.getFullYear());
   const initialMonth = now.getFullYear() < 2026 ? 1 : now.getMonth() + 1;
 
+  const [minYear, setMinYear] = useState(2026);
+  const [minMonth, setMinMonth] = useState(1);
   const [calYear, setCalYear] = useState(initialYear);
   const [calMonth, setCalMonth] = useState(initialMonth);
   const [calendarDays, setCalendarDays] = useState<CalendarDay[]>([]);
@@ -102,6 +106,16 @@ export function BookingFlow({ serviceId }: { serviceId: string }) {
   const [confirmation, setConfirmation] =
     useState<BookAppointmentResponse | null>(null);
 
+     useEffect(() => {
+    setUserTimeZone(getUserTimeZone());
+    const current = new Date();
+    const y = Math.max(2026, current.getFullYear());
+    const m = current.getFullYear() < 2026 ? 1 : current.getMonth() + 1;
+    setMinYear(y);
+    setMinMonth(m);
+    setCalYear(y);
+    setCalMonth(m);
+  }, []);
   // 1. Load service & provider details
   const loadServiceAndProvider = useCallback(async () => {
     setDetailLoading(true);
@@ -198,8 +212,8 @@ export function BookingFlow({ serviceId }: { serviceId: string }) {
     }
     // Enforce API minimum year 2026 & don't navigate before initial month
     if (
-      nextYear < initialYear ||
-      (nextYear === initialYear && nextMonth < initialMonth)
+      nextYear < minYear ||
+      (nextYear === minYear && nextMonth < minMonth)
     ) {
       return;
     }
@@ -211,9 +225,7 @@ export function BookingFlow({ serviceId }: { serviceId: string }) {
   };
 
   const canGoPrevMonth =
-    calYear > initialYear ||
-    (calYear === initialYear && calMonth > initialMonth);
-
+    calYear > minYear || (calYear === minYear && calMonth > minMonth);
   // 4. Submit booking with idempotency key & conflict recovery
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
